@@ -389,7 +389,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> with Si
                         _tabContent(_leaderboard, (l) => StandingsView(leaderboard: l, onRefresh: _loadFormatData)),
                         _tabContent(
                           _leaderboard,
-                          (l) => LeaderboardView(leaderboard: l, completed: t!.completed, onRefresh: _loadFormatData),
+                          (l) => LeaderboardView(leaderboard: l, onRefresh: _loadFormatData),
                         ),
                         if (tabs.length == 5) _tabContent(_leaderboard, (l) => StatsView(leaderboard: l, onRefresh: _loadFormatData)),
                       ],

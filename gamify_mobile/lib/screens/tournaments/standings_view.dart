@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/tournament_format_model.dart';
-import '../../models/tournament_model.dart';
 import '../player/player_profile_screen.dart';
 import 'fixtures_view.dart';
 import 'tournament_widgets.dart';
@@ -153,10 +152,9 @@ class _Cell extends StatelessWidget {
 /// The tournament's stats have their own tab ([StatsView]).
 class LeaderboardView extends StatefulWidget {
   final TournamentLeaderboard leaderboard;
-  final bool completed;
   final Future<void> Function() onRefresh;
 
-  const LeaderboardView({super.key, required this.leaderboard, required this.completed, required this.onRefresh});
+  const LeaderboardView({super.key, required this.leaderboard, required this.onRefresh});
 
   @override
   State<LeaderboardView> createState() => _LeaderboardViewState();
@@ -175,7 +173,6 @@ class _LeaderboardViewState extends State<LeaderboardView> {
         _Column('GF', (r) => r.record.goalsFor),
         _Column('GD', (r) => r.record.goalDifference),
         _Column('Pts', (r) => r.record.points),
-        if (widget.completed) _Column('Place', (r) => r.placement, ascendingFirst: true),
       ];
 
   @override
@@ -226,7 +223,7 @@ class _LeaderboardViewState extends State<LeaderboardView> {
                           _ascending = !_ascending;
                         } else {
                           _sortColumn = i;
-                          _ascending = c.ascendingFirst;
+                          _ascending = false;
                         }
                       }),
                     ),
@@ -275,15 +272,11 @@ class _LeaderboardViewState extends State<LeaderboardView> {
 class _Column {
   final String label;
   final num? Function(LeaderboardRow row) value;
-  // Sort low-to-high on the first tap (e.g. placement)
-  final bool ascendingFirst;
-
-  _Column(this.label, this.value, {this.ascendingFirst = false});
+  _Column(this.label, this.value);
 
   String format(LeaderboardRow row) {
     final v = value(row);
     if (v == null) return '–';
-    if (label == 'Place') return ordinal(v.toInt());
     if (label == 'GD' && v > 0) return '+$v';
     return v is double ? formatStatValue(v) : '$v';
   }
