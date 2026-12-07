@@ -35,12 +35,15 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Use the backend's landing page as the site root
         # The page lives with the backend, which serves it at "/"; Pages serves the same file
-        run: cp backend/Gamify/src/main/resources/static/index.html index.html
+        run: |
+          mkdir -p _site
+          cp backend/Gamify/src/main/resources/static/index.html _site/index.html
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        # Only the landing page, not the whole repository
+        uses: actions/upload-pages-artifact@v4
         with:
-          # Upload entire repository
-          path: '.'
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        # Keep this paired with upload-pages-artifact@v4; mismatched versions can't find the artifact
+        uses: actions/deploy-pages@v4
