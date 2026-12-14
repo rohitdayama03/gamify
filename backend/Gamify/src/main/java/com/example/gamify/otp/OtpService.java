@@ -24,7 +24,8 @@ import java.time.OffsetDateTime;
 
 /**
  * Sign-in codes the server issues itself, for testing without MSG91: every code is app.otp.fixed-code and
- * nothing is sent. Once MSG91 is set up, the app gets its codes from MSG91 and this isn't used.
+ * nothing is sent. Once MSG91 is set up, the app gets its codes from MSG91 and this is only used for the
+ * Play review account (app.otp.review-*).
  */
 @Slf4j
 @Service
@@ -40,6 +41,14 @@ public class OtpService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void warnIfSignInOff() {
+        String review = properties.reviewPhoneNumber();
+        if (review != null && !review.isBlank()) {
+            if (properties.isReviewAccount(review.trim())) {
+                log.info("Play review account is on for {}", mask(review.trim()));
+            } else {
+                log.error("REVIEW_PHONE_NUMBER is set but REVIEW_OTP_CODE isn't 6 digits: the review account is off");
+            }
+        }
         if (msg91Properties.enabled()) return;
         if (properties.usesFixedCode()) {
             log.warn("MSG91 is not set up: every sign-in code is OTP_FIXED_CODE. For local testing only");
@@ -84,19 +93,27 @@ public class OtpService {
      */
     @Transactional
     public int send(String phoneNumber, OtpPurpose purpose) {
+        // The review account skips the limits: nothing is sent, and reviewers may sign in many times
+        if (properties.isReviewAccount(phoneNumber)) {
+            save(phoneNumber, purpose, properties.reviewCode().trim());
+            return properties.dailyLimit();
+        }
         if (!properties.usesFixedCode()) {
             log.error("Sign-in codes are not set up: set MSG91_WIDGET_ID, MSG91_TOKEN_AUTH and MSG91_AUTH_KEY");
             throw new IllegalStateException("Sign-in is unavailable right now. Please try again later.");
         }
         int remainingToday = recordRequest(phoneNumber);
+        save(phoneNumber, purpose, properties.fixedCode());
+        return remainingToday;
+    }
 
+    private void save(String phoneNumber, OtpPurpose purpose, String code) {
         otpCodeRepository.save(OtpCode.builder()
                 .phoneNumber(phoneNumber)
                 .purpose(purpose)
-                .codeHash(passwordEncoder.encode(properties.fixedCode()))
+                .codeHash(passwordEncoder.encode(code))
                 .expiresAt(OffsetDateTime.now().plus(properties.validity()))
                 .build());
-        return remainingToday;
     }
 
     // The limits only look back to the start of today, so older records are no longer needed

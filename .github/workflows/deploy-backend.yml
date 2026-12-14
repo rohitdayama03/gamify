@@ -17,6 +17,9 @@
 #   MSG91_WIDGET_ID, MSG91_TOKEN_AUTH, MSG91_AUTH_KEY
 #                         MSG91 OTP Widget id, widget token and authkey; sign-in codes come from MSG91 once
 #                         all three are set. Without them nobody can sign in
+#   REVIEW_PHONE_NUMBER, REVIEW_OTP_CODE
+#                         Google Play review account: that number (e.g. +919000000001) signs in with that 6-digit
+#                         code, nothing sent, even with MSG91 on. Give both to Play under App content -> Sign in details
 #   ANDROID_CERT_FINGERPRINTS  The app's SHA-256 signing certificate fingerprints, comma-separated. Use every
 #                         one Play Console lists under Deep links, plus the upload key's for builds installed
 #                         outside Play. Lets shared tournament links open straight in the app
@@ -88,6 +91,8 @@ jobs:
           MSG91_TOKEN_AUTH: ${{ secrets.MSG91_TOKEN_AUTH }}
           MSG91_AUTH_KEY: ${{ secrets.MSG91_AUTH_KEY }}
           ANDROID_CERT_FINGERPRINTS: ${{ secrets.ANDROID_CERT_FINGERPRINTS }}
+          REVIEW_PHONE_NUMBER: ${{ secrets.REVIEW_PHONE_NUMBER }}
+          REVIEW_OTP_CODE: ${{ secrets.REVIEW_OTP_CODE }}
         run: |
           echo "$EC2_SSH_PRIVATE_KEY" > ec2_key.pem
           chmod 600 ec2_key.pem
@@ -113,7 +118,7 @@ jobs:
             if [ -n "$CORS_ALLOWED_ORIGINS" ]; then
               printf 'export CORS_ALLOWED_ORIGINS=%q\n' "$CORS_ALLOWED_ORIGINS"
             fi
-            for name in MSG91_WIDGET_ID MSG91_TOKEN_AUTH MSG91_AUTH_KEY ANDROID_CERT_FINGERPRINTS; do
+            for name in MSG91_WIDGET_ID MSG91_TOKEN_AUTH MSG91_AUTH_KEY ANDROID_CERT_FINGERPRINTS REVIEW_PHONE_NUMBER REVIEW_OTP_CODE; do
               if [ -n "${!name}" ]; then
                 printf 'export %s=%q\n' "$name" "${!name}"
               fi

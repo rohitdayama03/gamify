@@ -35,7 +35,7 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException("No account uses this phone number. Create an account instead.");
         }
 
-        if (msg91Properties.enabled()) {
+        if (msg91Properties.enabled() && !otpProperties.isReviewAccount(phoneNumber)) {
             otpService.recordRequest(phoneNumber);
             return SendOtpResponse.msg91(msg91Properties.widgetId(), msg91Properties.tokenAuth());
         }
@@ -84,9 +84,10 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    // With MSG91 on, only its access token counts, so the testing code can't be used to sign in
+    // With MSG91 on, only its access token counts, so the testing code can't be used to sign in. The Play
+    // review account always uses its own code, which the server issued
     private void verifyCode(String phoneNumber, OtpPurpose purpose, String otp, String accessToken) {
-        if (msg91Properties.enabled()) {
+        if (msg91Properties.enabled() && !otpProperties.isReviewAccount(phoneNumber)) {
             if (accessToken == null || accessToken.isBlank()) {
                 throw new BadRequestException("Enter the code we sent you. If this keeps happening, update the app.");
             }
