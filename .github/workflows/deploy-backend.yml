@@ -1,7 +1,7 @@
 # Builds the Spring Boot backend and deploys it to an EC2 host as a plain JAR.
 #
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
-#   EC2_HOST              Public DNS or IP of the EC2 instance
+#   EC2_HOST              Public DNS or IP of the EC2 instance. After changing it, redeploy (Actions -> Run workflow)
 #   EC2_SSH_PRIVATE_KEY   Private key (PEM) for the ec2-user account
 #   DB_URL                JDBC URL, e.g. jdbc:postgresql://<rds-endpoint>:5432/gamify_db
 #   DB_USERNAME           Database user
